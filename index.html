@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSQI Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>DSQI Calculator</h1>
+        <nav>
+            <a href="#" id="menuHelp">Help</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div id="start-page" class="page-section">
+            <div class="welcome-box">
+                <h2>Design Structure Quality Index</h2>
+                <p>Welcome to the DSQI Calculator. This tool helps software engineers evaluate design quality by calculating the DSQI score based on architectural metrics.</p>
+                <div class="hero-icon">📊</div>
+                <button id="btnStart" class="large-start-btn">Start New Assessment</button>
+            </div>
+        </div>
+
+        <div id="calculator-page" class="page-section hidden">
+            
+            <section class="panel">
+                <h2>1. S-Value Inputs (Project Metrics)</h2>
+                <p class="subtitle">Enter the architectural design metrics below.</p>
+
+                <form id="dsqiForm">
+                    <div class="input-group">
+                        <label for="s1">S1: Total Modules
+                            <span class="tooltip" data-tip="The total number of modules defined in the program architecture.">?</span>
+                        </label>
+                        <input type="number" id="s1" min="1" placeholder="e.g. 400" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="s2">S2: Dependent on I/O
+                            <span class="tooltip" data-tip="Number of modules dependent on input source or output destination.">?</span>
+                        </label>
+                        <input type="number" id="s2" min="0" placeholder="e.g. 130" required>
+                        <span class="error-msg" id="err-s2"></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="s3">S3: Dependent on Prior Processing
+                            <span class="tooltip" data-tip="Number of modules dependent on prior processing (sequential).">?</span>
+                        </label>
+                        <input type="number" id="s3" min="0" placeholder="e.g. 114" required>
+                        <span class="error-msg" id="err-s3"></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="s4">S4: Total DB Items
+                            <span class="tooltip" data-tip="Total number of database items (attributes).">?</span>
+                        </label>
+                        <input type="number" id="s4" min="1" placeholder="e.g. 225" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="s5">S5: Unique DB Items
+                            <span class="tooltip" data-tip="Total number of unique database items.">?</span>
+                        </label>
+                        <input type="number" id="s5" min="0" placeholder="e.g. 153" required>
+                        <span class="error-msg" id="err-s5"></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="s6">S6: DB Segments
+                            <span class="tooltip" data-tip="Number of database segments (records/objects).">?</span>
+                        </label>
+                        <input type="number" id="s6" min="0" placeholder="e.g. 47" required>
+                        <span class="error-msg" id="err-s6"></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="s7">S7: Single Entry/Exit
+                            <span class="tooltip" data-tip="Number of modules with a single entry and exit point.">?</span>
+                        </label>
+                        <input type="number" id="s7" min="0" placeholder="e.g. 353" required>
+                        <span class="error-msg" id="err-s7"></span>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="d1_check">
+                        <label for="d1_check">D1: Distinct Method Used? (Check if yes)</label>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel">
+                <div class="section-header">
+                    <h2>2. Weight Inputs</h2>
+                    <button type="button" id="btnEqualWeights" class="secondary-btn">Use Equal Weights</button>
+                </div>
+                <p class="subtitle">Weights must sum to 100.</p>
+
+                <div class="weights-grid">
+                    <div class="weight-item">
+                        <label for="w1">W1 (Struct)</label>
+                        <input type="number" class="weight-input" id="w1" step="0.01">
+                    </div>
+                    <div class="weight-item">
+                        <label for="w2">W2 (Indep)</label>
+                        <input type="number" class="weight-input" id="w2" step="0.01">
+                    </div>
+                    <div class="weight-item">
+                        <label for="w3">W3 (Proc)</label>
+                        <input type="number" class="weight-input" id="w3" step="0.01">
+                    </div>
+                    <div class="weight-item">
+                        <label for="w4">W4 (DB Size)</label>
+                        <input type="number" class="weight-input" id="w4" step="0.01">
+                    </div>
+                    <div class="weight-item">
+                        <label for="w5">W5 (DB Comp)</label>
+                        <input type="number" class="weight-input" id="w5" step="0.01">
+                    </div>
+                    <div class="weight-item">
+                        <label for="w6">W6 (Mod E/E)</label>
+                        <input type="number" class="weight-input" id="w6" step="0.01">
+                    </div>
+                </div>
+                
+                <div id="weight-total-display">Total: <span id="total-weight-val">0</span>%</div>
+                <span class="error-msg" id="err-weights"></span>
+
+                <div class="action-area">
+                    <button type="button" id="btnCalculate" class="primary-btn">Calculate DSQI</button>
+                    <button type="button" id="btnReset" class="reset-btn">Reset</button>
+                </div>
+            </section>
+
+            <section class="panel results-panel hidden" id="results-panel">
+                <h2>3. Results</h2>
+                <div id="results-container">
+                    <div class="result-row">
+                        <span>DSQI Score:</span>
+                        <span id="lblScore" class="score-value">--</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Rating:</span>
+                        <span id="lblRating" class="rating-value">--</span>
+                    </div>
+                    <button type="button" id="btnNewAssessment" class="secondary-btn" style="margin-top:1rem; width:100%">New Assessment</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
